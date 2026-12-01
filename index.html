@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Interactive Profile</title>
+<style>
+:root {
+  --bg: #0b1020; --panel: rgba(255,255,255,.07); --panel2: rgba(255,255,255,.1);
+  --text: #eef2ff; --muted: #a7b0ca; --accent: #a78bfa; --accent2: #67e8f9;
+  --border: rgba(255,255,255,.12); --shadow: 0 18px 55px rgba(0,0,0,.25);
+}
+* { box-sizing:border-box }
+body { margin:0; font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; background:
+ radial-gradient(900px 550px at 8% 5%, rgba(124,58,237,.2), transparent 60%),
+ radial-gradient(750px 500px at 90% 10%, rgba(6,182,212,.14), transparent 55%), var(--bg);
+ color:var(--text); min-height:100vh; transition:.25s; }
+body.light { --bg:#f4f6ff; --panel:rgba(255,255,255,.76); --panel2:#fff; --text:#20243a; --muted:#68718b; --accent:#6d4aff; --accent2:#0891b2; --border:rgba(40,50,80,.12); --shadow:0 18px 45px rgba(40,50,80,.1); }
+.wrap { width:min(1050px,92%); margin:auto; padding:30px 0 55px }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px }
+.logo { font-weight:800; letter-spacing:.04em; display:flex; align-items:center; gap:10px }
+.logo-mark { width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white }
+button { font:inherit; color:inherit; cursor:pointer; border:1px solid var(--border); background:var(--panel); border-radius:12px; padding:10px 14px; transition:.2s }
+button:hover { transform:translateY(-2px); background:var(--panel2) }
+.hero { display:grid; grid-template-columns:1.5fr .8fr; gap:18px; align-items:stretch }
+.panel { background:var(--panel); border:1px solid var(--border); border-radius:24px; padding:24px; box-shadow:var(--shadow); backdrop-filter:blur(16px) }
+.kicker { color:var(--accent2); font-size:.78rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase }
+h1 { font-size:clamp(2.1rem,6vw,4rem); line-height:1.04; margin:12px 0 }
+h1 span { color:var(--accent) }
+p { color:var(--muted); line-height:1.65 }
+.clock { font-size:1.8rem; font-weight:750; margin-top:8px; font-variant-numeric:tabular-nums }
+.profile-card { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center }
+.avatar { width:100px;height:100px;display:grid;place-items:center;font-size:2.5rem;border-radius:30px;background:linear-gradient(135deg,rgba(167,139,250,.25),rgba(103,232,249,.2));border:1px solid var(--border);margin-bottom:14px }
+.profile-card h2 { margin:4px 0 0 }
+.tag { display:inline-flex; border:1px solid var(--border); background:var(--panel2); border-radius:99px; padding:7px 11px; color:var(--muted); font-size:.85rem; margin:4px }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 12px }
+.tabs button.active { background:linear-gradient(135deg,var(--accent),#7c3aed); color:#fff; border-color:transparent }
+.content { min-height:190px }
+.section-title { margin:6px 0 14px; font-size:1.35rem }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.tile { padding:18px; border:1px solid var(--border); border-radius:18px; background:var(--panel); transition:.2s; cursor:pointer }
+.tile:hover,.tile.open { transform:translateY(-3px); border-color:var(--accent); background:var(--panel2) }
+.tile .emoji { font-size:1.6rem }
+.tile h3 { margin:10px 0 6px }
+.tile p { margin:0; font-size:.92rem }
+.tile .more { display:none; margin-top:10px; color:var(--accent2) }
+.tile.open .more { display:block }
+.footer { text-align:center; color:var(--muted); margin-top:24px; font-size:.85rem }
+@media(max-width:700px) { .hero {grid-template-columns:1fr} .grid {grid-template-columns:1fr} header {align-items:flex-start} .panel {padding:20px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="logo-mark">✦</div> MY SPACE</div>
+    <button id="themeBtn" aria-label="Toggle light and dark theme">☀️ / 🌙 Theme</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="panel">
+        <div class="kicker">A little corner of the internet</div>
+        <h1>Hello, I'm <span id="displayName">Your Name</span> ✨</h1>
+        <p id="intro">Welcome to my interactive page! This is where I share a little about who I am, what I enjoy, and what I'm working toward.</p>
+        <div id="tags"></div>
+        <div class="kicker" style="margin-top:22px">Local time</div>
+        <div class="clock" id="clock">--:--:--</div>
+        <p id="date" style="margin:4px 0 0"></p>
+      </div>
+      <div class="panel profile-card">
+        <div class="avatar" id="avatar">🌟</div>
+        <h2 id="profileName">Your Name</h2>
+        <p id="profileRole">Student • Dreamer • Explorer</p>
+        <button id="helloBtn">Send a little hello ✨</button>
+        <p id="helloMessage" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Profile sections">
+      <button class="active" data-tab="about">About</button>
+      <button data-tab="interests">Interests</button>
+      <button data-tab="goals">Goals</button>
+      <button data-tab="favorites">Favorites</button>
+    </nav>
+    <section class="panel content" id="tabContent" aria-live="polite"></section>
+    <div class="footer">Made with ✨ HTML, CSS & JavaScript • Edit the PROFILE object in this file to personalize it.</div>
+  </main>
+</div>
+<script>
+// ✏️ CUSTOMIZE THIS OBJECT WITH YOUR DETAILS
+const PROFILE = {
+  name: "Your Name",
+  emoji: "🌟",             // avatar emoji
+  role: "Student • Dreamer • Explorer",
+  intro: "Welcome to my interactive page! This is where I share a little about who I am, what I enjoy, and what I'm working toward.",
+  tags: ["Curious mind", "Learning every day", "Positive vibes"],
+  about: [
+    { icon:"👋", title:"A little about me", text:"Add a short description about yourself.", more:"You can write about your personality, background, or things that make you unique." },
+    { icon:"📚", title:"My everyday", text:"School, learning, and little adventures.", more:"Replace this with your own daily-life details or hobbies." },
+    { icon:"🌈", title:"My vibe", text:"Kindness, curiosity, and creativity.", more:"Share a motto or what you value most." }
+  ],
+  interests: [
+    { icon:"🎨", title:"Creative", text:"Art, design, and making things.", more:"Add the creative activities you love." },
+    { icon:"🎧", title:"Music", text:"Discovering songs and new sounds.", more:"Add favorite genres or artists (optional)." },
+    { icon:"🌿", title:"Explore", text:"Nature, places, and new experiences.", more:"Add places or activities you'd like to explore." }
+  ],
+  goals: [
+    { icon:"🎯", title:"One goal", text:"Learn something new.", more:"Describe a goal and one small step you can take toward it." },
+    { icon:"🚀", title:"Big dream", text:"Keep growing and trying.", more:"Write a future dream—no need to have it all figured out." },
+    { icon:"💡", title:"This year", text:"Build confidence and skills.", more:"Add a personal milestone or project." }
+  ],
+  favorites: [
+    { icon:"🍜", title:"Favorite food", text:"Add your favorite food here.", more:"You can add a few favorites or a fun food fact." },
+    { icon:"🎬", title:"Favorite movie", text:"Add a movie or genre.", more:"Add a film you enjoy, or leave it blank." },
+    { icon:"🌸", title:"Favorite color", text:"Add a color you love.", more:"Change the card emoji or details to match your favorites." }
+  ]
+};
+
+const $ = (id) => document.getElementById(id);
+$("displayName").textContent = PROFILE.name;
+$("profileName").textContent = PROFILE.name;
+$("profileRole").textContent = PROFILE.role;
+$("intro").textContent = PROFILE.intro;
+$("avatar").textContent = PROFILE.emoji;
+$("tags").innerHTML = PROFILE.tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join("");
+
+function escapeHTML(s) { return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+function tick() {
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $("date").textContent = now.toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+tick(); setInterval(tick, 1000);
+
+function showTab(tab) {
+  const items = PROFILE[tab] || [];
+  const headings = {about:"A little about me", interests:"Things I enjoy", goals:"Things I'm working toward", favorites:"My favorites"};
+  $("tabContent").innerHTML = `<h2 class="section-title">${headings[tab] || tab}</h2><div class="grid">${items.map((item,i) =>
+    `<article class="tile" tabindex="0" role="button" aria-expanded="false" data-card="${i}">
+      <div class="emoji">${item.icon}</div><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.text)}</p><p class="more">${escapeHTML(item.more)}</p>
+    </article>`).join("")}</div>`;
+  document.querySelectorAll(".tile").forEach(tile => {
+    const toggle = () => { tile.classList.toggle("open"); tile.setAttribute("aria-expanded",tile.classList.contains("open")); };
+    tile.addEventListener("click",toggle);
+    tile.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();} });
+  });
+}
+document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active"); showTab(btn.dataset.tab);
+}));
+showTab("about");
+
+$("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));
+$("helloBtn").addEventListener("click",()=>{
+  const messages=["Hope you have a lovely day! 🌷","Keep being curious! ✨","Small steps can lead to wonderful things. 🌱","You deserve a little moment of joy. ☀️"];
+  $("helloMessage").textContent=messages[Math.floor(Math.random()*messages.length)];
+});
+</script>
+</body>
+</html>
